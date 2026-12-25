@@ -13,8 +13,8 @@ main{background:linear-gradient(90deg,#061e2bee, #08273085 34%,transparent 68%);
 #retry{background:#ffcb33;color:#132434;border:0;margin-right:8px}
 @media(max-width:600px){#damage{left:8px;top:56px;font-size:11px;padding:5px}#damage b{width:9px;height:9px}}
 </style>
-<div id=hud hidden><div id=stats><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6 12h12"/></svg><span id=count></span> · <strong id=score></strong></div><div id=battery><meter id=charge max=90 low=18 high=36 optimum=90></meter><span id=time></span></div><div id=damage>Удары<b></b><b></b><b></b></div><div id=aim><i></i><i></i><i></i><i></i><div id=bar></div></div><div id=marker></div><div id=hint></div><div id=toast hidden></div><div id=warning hidden></div><div id=foot></div><div id=controls><button id=left>←</button><button id=brake>Зависнуть</button><button id=right>→</button></div><div id=veil></div></div>
-<main><section><h1>ЛЕСНОЙ<br><strong>ПАТРУЛЬ</strong></h1><p id=desc>За 90 секунд найди и передай в диспетчерскую как можно больше происшествий в тайге. Третий удар — падение.</p><button id=play><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg>Играть с камерой</button><button id=manual>Играть без камеры</button><div id=info></div></section></main>
+<div id=hud hidden><div id=stats><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6 12h12"/></svg><span id=count></span> · <strong id=score></strong></div><div id=battery><meter id=charge max=90 low=18 high=36 optimum=90></meter><span id=time></span></div><div id=damage>Удары<b></b><b></b><b></b></div><div id=aim><i></i><i></i><i></i><i></i><div id=bar></div></div><div id=marker></div><div id=hint></div><div id=toast hidden></div><div id=warning hidden></div><div id=foot></div><div id=veil></div></div>
+<main><section><h1>ЛЕСНОЙ<br><strong>ПАТРУЛЬ</strong></h1><p id=desc>За 90 секунд найди и передай в диспетчерскую как можно больше происшествий в тайге. Третий удар — падение.</p><button id=play><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg>Играть с камерой</button><div id=info></div></section></main>
 <div id=result hidden><h2></h2><div id=report></div><button id=retry>Ещё вылет</button><button id=menu>В меню</button></div><video muted playsinline hidden></video><nav><button id=exit hidden aria-label="В меню">✕</button><button id=pause hidden aria-label="Пауза">Ⅱ</button><button id=sound aria-label="Звук"></button></nav>
 <script>/*The MIT License
 
@@ -47,7 +47,7 @@ THE SOFTWARE.
 
 </script><script>
 const $=s=>document.querySelector(s),el=id=>$('#'+id),T=THREE,U=T.Vector3,scene=new T.Scene,cam=new T.PerspectiveCamera(54,1,.08,550),renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-document.body.prepend(renderer.domElement);renderer.setPixelRatio(Math.min(1.65,devicePixelRatio));renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);renderer.setPixelRatio(Math.min(1.65,devicePixelRatio));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 scene.fog=new T.FogExp2(0xbde2e2,.008);
 const sun=new T.DirectionalLight(0xffedc4,1.55);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-67,right:67,top:67,bottom:-67,near:1,far:240});sun.shadow.normalBias=.055;sun.shadow.bias=-.00015;scene.add(sun,sun.target,new T.HemisphereLight(0xfffaff,0xacc6df,.94));
 let seed=754,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),R=(a,b)=>a+rand()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),sin=Math.sin,cos=Math.cos,pi=Math.PI;
@@ -78,21 +78,65 @@ for(let i=0;i<160;i++){let t=chunk*100+R(-15,85),x=R(-24,24),y=height(x,t),w=R(.
 for(let t=chunk*100-20;t<chunk*100+80;t+=5){let x=pipe(t),a=[x,2.4,-t],b=[pipe(t+5),2.4,-t-5];rod(g,0xaabdc3,a,b,.85);rod(g,0x495969,a,[x+(b[0]-x)*.055,2.4,-t-.275],.942);if(t%10===0){box(g,0x8c9794,x,.54,-t,1,2.5,1);box(g,0xd1d2c4,x,1.45,-t,2.1,.38,1.2)}}
 batch(g)}
 
-const drone=group(scene),orange=0xff5505,dark=0x17202b,white=0xf5f8ef,rotors=[];
-let shell=mesh(drone,new T.CylinderGeometry(.63,.72,.44,8),orange,0,0,0,1,1,1.66);shell.rotation.y=pi/8;
-box(drone,dark,0,.24,.05,.68,.09,1.18);box(drone,0x3e4c57,0,.3,.05,.55,.045,1.04);
-for(let i=-2;i<=2;i++)box(drone,dark,0,.33,i*.115-.13,.44,.02,.045);
-box(drone,orange,0,.01,.98,.79,.34,.24);for(let y of [.04,.126])box(drone,dark,0,y,1.106,.49,.038,.02);
-box(drone,dark,0,-.29,.8,.58,.35,.55);rod(drone,0x57616a,[0,-.32,1],[0,-.32,1.16],.19);rod(drone,0x0b1325,[0,-.32,1.16],[0,-.32,1.19],.145);mesh(drone,ball,0x277cb2,0,-.29,1.19,.069,.069,.02);
-const disc=new T.MeshBasicMaterial({transparent:true,opacity:.145,side:T.DoubleSide,depthWrite:false}),blur=new T.MeshBasicMaterial({transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false});
+const drone=group(scene),orange=0xf36b14,dark=0x17202b,white=0xf5f8ef,rotors=[];
+const enamel=new T.MeshStandardMaterial({color:0xf36b14,roughness:.32,metalness:.28}),
+edge=new T.MeshStandardMaterial({color:0x303b49,roughness:.36,metalness:.52}),
+carbon=new T.MeshStandardMaterial({color:0x202832,roughness:.49,metalness:.28}),
+alloy=new T.MeshStandardMaterial({color:0x85939c,roughness:.27,metalness:.78}),
+glass=new T.MeshStandardMaterial({color:0x173445,roughness:.13,metalness:.75});
+// Cross sections form a tapered, chamfered airframe. The nose points down -Z.
+function hull(parent,sections,material){
+let vertices=[],indices=[];
+for(let [z,w,lo,hi,bevel] of sections){
+let c=Math.min(bevel,(hi-lo)*.42,w*.45);
+for(let [x,y] of [[-w+c,lo],[w-c,lo],[w,lo+c],[w,hi-c],[w-c,hi],[-w+c,hi],[-w,hi-c],[-w,lo+c]])vertices.push(x,y,z);
+}
+for(let n=0;n<sections.length-1;n++)for(let j=0;j<8;j++){
+let a=n*8+j,b=n*8+(j+1)%8;indices.push(a,b,b+8,a,b+8,a+8)}
+for(let j=1;j<7;j++){indices.push(0,j+1,j);let k=(sections.length-1)*8;indices.push(k,k+j,k+j+1)}
+let g=new T.BufferGeometry;g.setIndex(indices);g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.computeVertexNormals();
+return mesh(parent,g,material,0,0,0)}
+hull(drone,[[-1.28,.27,-.19,.08,.07],[-.9,.51,-.26,.24,.13],[-.27,.64,-.29,.34,.15],[.65,.55,-.27,.27,.12],[1.08,.38,-.2,.15,.09]],enamel);
+hull(drone,[[-1.12,.29,-.29,-.16,.04],[-.7,.49,-.38,-.19,.08],[.65,.49,-.35,-.2,.07],[1.1,.32,-.24,-.12,.05]],carbon);
+hull(drone,[[-.55,.29,.26,.34,.035],[-.34,.4,.29,.43,.06],[.55,.37,.24,.36,.045],[.78,.26,.18,.27,.035]],edge);
+for(let n=0;n<6;n++)box(drone,carbon,0,.423-n*.008,-.25+n*.115,.47,.018,.048);
+for(let side of [-1,1]){
+for(let z of [-.65,.64]){mesh(drone,cyl,alloy,side*.44,.205,z,.057,.032,.057);box(drone,carbon,side*.44,.226,z,.055,.012,.014)}
+box(drone,white,side*.555,.04,.22,.025,.055,.33);
+}
+// Rear status lights and front stabilized camera.
+for(let side of [-1,1]){
+let led=new T.MeshBasicMaterial({color:side<0?0xff3820:0x55ffc2});
+box(drone,led,side*.22,-.015,1.087,.17,.065,.028)}
+let gimbal=group(drone,0,-.34,-.99);
+box(gimbal,edge,0,0,0,.5,.34,.41);
+rod(gimbal,alloy,[0,0,-.18],[0,0,-.29],.17);
+rod(gimbal,carbon,[0,0,-.29],[0,0,-.315],.14);
+mesh(gimbal,ball,glass,0,0,-.32,.11,.11,.036);
+mesh(gimbal,ball,new T.MeshBasicMaterial({color:0x79c4e7}),-.038,.041,-.348,.027,.02,.008);
+const disc=new T.MeshBasicMaterial({color:0x556978,transparent:true,opacity:.055,side:T.DoubleSide,depthWrite:false});
 for(let i of [-1,1])for(let j of [-1,1]){
-let arm=group(drone);arm.rotation.y=-i*j*.47;
-box(arm,dark,i*.91,0,0,1.52,.194,.265);box(arm,orange,i*1.52,.018,0,.87,.21,.286);
-for(let k of [1.22,1.35])box(arm,white,k*i,.02,0,.068,.216,.292);
-let motor=group(arm,i*1.95,0,0);mesh(motor,cyl,dark,0,.04,0,.21,.48,.21);mesh(motor,cyl,orange,0,0,0,.24,.28,.24);mesh(motor,cyl,dark,0,.34,0,.105,.15,.105);
-let r=group(motor,0,.32,0);rotors.push(r);for(let k of [0,1,2]){let o=mesh(r,k?new T.RingGeometry(.12,.96,40,1,k*pi,.82):new T.CircleGeometry(.96,48),k?blur:disc,0,0,0);o.rotation.x=-pi/2;o.castShadow=false}
-rod(drone,dark,[i*.46,-.13,j*.51],[i*.74,-.83,j*.65],.066);if(j>0)rod(drone,dark,[i*.74,-.83,-.82],[i*.74,-.83,.82],.06)
-box(motor,new T.MeshBasicMaterial({color:i>0?0x43ffbf:0xff2613}),0,-.186,0,.23,.05,.35)}
+let start=[i*.43,-.03,j*.47],end=[i*1.72,.035,j*1.18];
+let arm=group(drone,(start[0]+end[0])/2,0,(start[2]+end[2])/2);
+arm.rotation.y=-Math.atan2(end[2]-start[2],end[0]-start[0]);
+box(arm,carbon,0,0,0,1.54,.18,.25);
+box(arm,enamel,i*.32,.015,0,.76,.19,.26);
+box(arm,white,i*.19,.018,0,.055,.198,.269);
+let motor=group(drone,...end);
+mesh(motor,new T.CylinderGeometry(.235,.19,.32,24),edge,0,.05,0);
+mesh(motor,cyl,alloy,0,.205,0,.223,.045,.223);
+mesh(motor,cyl,carbon,0,.26,0,.105,.12,.105);
+let rotor=group(motor,0,.325,0);rotors.push(rotor);
+for(let sign of [-1,1]){
+let blade=box(rotor,carbon,sign*.47,0,0,.87,.026,.13);blade.rotation.y=sign*.11;
+}
+let disk=mesh(motor,new T.CircleGeometry(.96,48),disc,0,.32,0);disk.rotation.x=-pi/2;disk.castShadow=false;
+}
+for(let i of [-1,1]){
+rod(drone,edge,[i*.4,-.23,-.52],[i*.58,-.68,-.65],.055);
+rod(drone,edge,[i*.4,-.23,.52],[i*.58,-.68,.64],.055);
+rod(drone,carbon,[i*.58,-.68,-.8],[i*.58,-.68,.8],.065);
+}
 const names=['Утечка газа','Лесной пожар','Вырубка леса','Обрыв ЛЭП'],events=[],hazards=[],particles=[];
 for(let n=0;n<21;n++){
 let t=75+n*74,k=n%4,x=k?[0,-7,8,-8,0,7,-7,8][n%8]:pipe(t),y=[3,1.8,1.65,3][k],g=group(scene,x,0,-t);events.push({t,x,y,k,g});
@@ -105,7 +149,7 @@ if(k===3){for(let s of [-1,1]){box(g,0x575361,0,4,-s*6,.42,9,.42);box(g,dark,0,8
 if(bird){for(let j=-1;j<2;j++){let b=group(h,j*1.7,j*.45,Math.abs(j)*1.3);rock(b,dark,0,0,0,.23,.22,.59);for(let s of [-1,1]){let wing=group(b);rock(wing,0x273342,s*.46,0,0,.59,.09,.38);rock(wing,dark,s*.95,0,-.12,.42,.055,.23).rotation.y=s*.44;wings.push({wing,s,j})}}}
 else for(let j=0;j<5;j++)rock(h,j%2?0x62717a:0x858982,R(-1.9,1.9),j*1.7,-j*.4,5-j*.56,10-j*.7,4-j*.4).rotation.y=j;
 hazards.push({z,a,h,bird,wings})}}
-let mode='home',x=0,t=0,v=0,dx=0,life=90,total=0,points=0,scan=0,lock=null,stun=0,flash=0,notice=0,clock=0,keys={},manual=true,stop=false,steer=0,opened=false,seen=-10,ready=0,session=0,last=performance.now(),sizeX,sizeY,muted=false,ctx,gain,engine;
+let mode='home',x=0,t=0,v=0,dx=0,life=90,total=0,points=0,scan=0,lock=null,stun=0,flash=0,notice=0,clock=0,keys={},stop=false,steer=0,opened=false,seen=-10,ready=0,session=0,last=performance.now(),sizeX,sizeY,muted=false,ctx,gain,engine;
 function resize(){cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.82?69:54;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);sizeX=el('aim').offsetWidth/innerWidth;sizeY=el('aim').offsetHeight/innerHeight}
 onresize=resize;resize();
 let hits=0,fallTime=0,dropY=0,landing=0,initialZ=0;
@@ -154,11 +198,15 @@ try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'use
 if(id!==session){stream.getTracks().forEach(a=>a.stop());return}
 video.srcObject=stream;await video.play();video.hidden=false;status.textContent='Загружаю распознавание позы…';
 if(!model){let url='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';let m=await import(url+'/vision_bundle.mjs');let lib=await m.FilesetResolver.forVisionTasks(url+'/wasm');model=await m.PoseLandmarker.createFromOptions(lib,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1})}
-if(id===session)start(false)
-}catch(e){if(id===session){release();status.textContent=video.srcObject?'Камера недоступна.':(e.name==='NotAllowedError'?'Разреши камеру в настройках браузера или играй без неё.':'Проверь камеру и подключение к интернету или играй без камеры.')}}finally{el('play').disabled=false}}
-function start(m){
-manual=m;hits=0;damage();el("result").hidden=true;smoke.forEach(o=>o.visible=false);if(m)release();x=t=v=dx=points=total=scan=stun=flash=notice=steer=ready=0;life=90;lock=null;stop=opened=false;seen=-10;keys={};events.forEach(e=>e.done=false);hazards.forEach(h=>h.hit=false);last=performance.now();mode=m?'fly':'ready';$('main').hidden=true;el('hud').hidden=false;el('controls').hidden=!m;el('pause').hidden=false;el('pause').textContent='Ⅱ';el('info').textContent='';el('play').disabled=false;resize();volume()}
-el('play').onclick=()=>{audioStart();camera()};el('manual').onclick=()=>{audioStart();start(true)};
+if(id===session)start()
+}catch(e){if(id===session){release();status.textContent=video.srcObject?'Камера недоступна.':(e.name==='NotAllowedError'?'Разреши камеру в настройках браузера  для запуска игры.':'Проверь камеру и подключение к интернету для запуска игры.')}}finally{el('play').disabled=false}}
+function start(){
+hits=0;damage();el('result').hidden=true;smoke.forEach(o=>o.visible=false);
+x=t=v=dx=points=total=scan=stun=flash=notice=steer=ready=0;life=90;lock=null;stop=opened=false;seen=-10;keys={};frame=-1;
+events.forEach(e=>e.done=false);hazards.forEach(h=>h.hit=false);last=performance.now();mode='ready';
+$('main').hidden=true;el('hud').hidden=false;el('pause').hidden=false;el('pause').textContent='Ⅱ';el('info').textContent='';el('play').disabled=false;resize();volume()
+}
+el('play').onclick=()=>{audioStart();camera()};
 function end(crash=false){
 release();v=dx=0;mode=crash?'crash':'return';volume();el('hud').hidden=el('pause').hidden=true;
 fallTime=0;dropY=drone.position.y;initialZ=drone.position.z;
@@ -167,23 +215,20 @@ $('#result h2').textContent=crash?'Три столкновения. Дрон у�
 label('report',(crash?'':'Аккумулятор разряжен · ')+'Передано — '+total+' · Очки — '+points);
 el('result').hidden=crash;
 }
-el('retry').onclick=()=>{if(manual)start(true);else{el('menu').onclick();camera()}};
+el('retry').onclick=()=>{el('result').hidden=true;camera()};
 el('menu').onclick=()=>{el('result').hidden=true;smoke.forEach(o=>o.visible=false);el('exit').onclick()};
 let before;
+onkeydown=e=>{if(e.code==='Escape')pause()};
 el('exit').onclick=()=>{release();mode='home';volume();el('exit').hidden=el('hud').hidden=el('pause').hidden=true;$('main').hidden=false;t=x=dx=0};
 function pause(){last=performance.now();if(mode==='pause'){mode=before;el('pause').textContent='Ⅱ';el('exit').hidden=true}else if(['ready','fly'].includes(mode)){before=mode;mode='pause';keys={};el('pause').textContent='▶';el('exit').hidden=false;el('hint').hidden=false;el('hint').textContent='Пауза · ▶ Продолжить   ✕ В меню'}volume()}
 el('pause').onclick=pause;document.onvisibilitychange=()=>{last=performance.now();if(document.hidden&&mode!=='pause')pause();volume()};
-onkeydown=e=>{if(e.repeat)return;if(e.code==='Escape')pause();if(mode!=='fly')return;if(e.code==='Space'){e.preventDefault();keys.Space=true}else keys[e.code]=true};onkeyup=e=>keys[e.code]=false;
-for(let [id,key] of [['left','ArrowLeft'],['right','ArrowRight']]){let b=el(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[key]=true};b.onlostpointercapture=()=>keys[key]=false}
-el('brake').onclick=()=>stop=!stop;
-
 function label(id,str){let b=el(id);b.hidden=!str;if(b.textContent!==str)b.textContent=str}
 function update(dt){
 cam.position.set(x,16,-t);cam.rotation.order="YXZ";cam.rotation.set(-.365,-dx*.003,-dx*.0023);cam.updateMatrixWorld();
-if(!manual&&video.readyState>=2&&frame!==video.currentTime&&clock-(update.last||-1)>.055){frame=video.currentTime;update.last=clock;try{pose(model.detectForVideo(video,performance.now()).landmarks[0])}catch{seen=-10}}
-let tracked=clock-seen<.46,hold=manual?(keys.Space||stop):(!tracked||!opened);
+if(video.readyState>=2&&frame!==video.currentTime&&clock-(update.last||-1)>.055){frame=video.currentTime;update.last=clock;try{pose(model.detectForVideo(video,performance.now()).landmarks[0])}catch{seen=-10}}
+let tracked=clock-seen<.46,hold=!tracked||!opened;
 if(mode==='ready'){ready=hold?0:ready+dt;if(ready>.35){mode='fly';volume()}}
-let live=mode==='fly',turn=manual?Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)):tracked?steer:0;
+let live=mode==='fly',turn=tracked?steer:0;
 if(live)life=Math.max(0,life-(update.elapsed||dt));if(!life){end();return}
 stun=Math.max(0,stun-dt);flash=Math.max(0,flash-dt);notice-=dt;
 let speed=hold||stun||!live?0:17;
@@ -197,14 +242,14 @@ el('veil').style.opacity=flash;label('warning',warn);
 let inside=false,mark=el('marker');mark.hidden=true;
 if(e){let uv=new U(e.x,e.y,-e.t).project(cam);inside=Math.abs(uv.x)<=sizeX&&Math.abs(uv.y)<=sizeY;
 if(e.t-t<115){mark.hidden=false;mark.textContent=(uv.x<-.8?'← ':'')+names[e.k]+(uv.x>.8?' →':'');mark.style.left=clamp((uv.x+1)*innerWidth/2,80,innerWidth-80)+'px';mark.style.top=clamp((1-uv.y)*innerHeight/2-12,94,innerHeight*.82)+'px'}
-if(inside&&!stun){message=hold?'Сканирование…':manual?'Зависни · Удерживай пробел или нажми «Зависнуть»':'Опусти руки для сканирования';
-if(hold&&v<1&&live&&(manual||tracked)){if(lock!==e){lock=e;scan=0;ping(580)}scan+=dt/1.12;if(scan>=1){e.done=true;points+=100;total++;notice=1.6;ping(1040);label('toast','Передано в диспетчерскую  +100');scan=0;mark.hidden=true;message=''}}else scan=0}
+if(inside&&!stun){message=hold?'Сканирование…':'Опусти руки для сканирования';
+if(hold&&v<1&&live&&tracked){if(lock!==e){lock=e;scan=0;ping(580)}scan+=dt/1.12;if(scan>=1){e.done=true;points+=100;total++;notice=1.6;ping(1040);label('toast','Передано в диспетчерскую  +100');scan=0;mark.hidden=true;message=''}}else scan=0}
 else scan=0}
-if(!inside&&hold)message=manual?(stop?'Нажми «Лететь»':'Отпусти пробел'):'Расправь руки, чтобы лететь';
-if(stun)message='';else if(!manual&&!tracked)message='Встань в кадр, чтобы были видны плечи и локти';
+if(!inside&&hold)message='Расправь руки, чтобы лететь';
+if(stun)message='';else if(!tracked)message='Встань в кадр, чтобы были видны плечи и локти';
 else if(!live)message='Руки в стороны — взлёт. Наклоняй плечи для поворота';
-else if(!message&&t<28)message=manual?'← →  Поворот     ·     Пробел  Зависание':'Наклоняй плечи влево и вправо';
-if(notice<=0)label('toast','');label('hint',message);el('aim').style.color=inside?'#63ffc1':'white';el('bar').style.width=100*scan+'%';label('count',String(total));label('score',points+' очк.');el('charge').value=life;let s=Math.ceil(life);label('time',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));label('foot',v<1?'Зависание':Math.round(v)+' м/с');label('brake',stop?'Лететь':'Зависнуть')}
+else if(!message&&t<28)message='Наклоняй плечи влево и вправо';
+if(notice<=0)label('toast','');label('hint',message);el('aim').style.color=inside?'#63ffc1':'white';el('bar').style.width=100*scan+'%';label('count',String(total));label('score',points+' очк.');el('charge').value=life;let s=Math.ceil(life);label('time',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));label('foot',v<1?'Зависание':Math.round(v)+' м/с');}
 function loop(now){update.elapsed=Math.max(0,(now-last)/1000);let dt=Math.min(.1,update.elapsed);last=now;if(mode!=='pause'&&!document.hidden){clock+=dt;if(mode==='fly'||mode==='ready')update(dt);if(mode==='crash'){fallTime+=dt;if(fallTime>=1.8)el('result').hidden=false}draw()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 </script></html>
