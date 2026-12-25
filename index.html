@@ -169,7 +169,12 @@ let home=mode==='home'||mode==='end',mobile=cam.aspect<.8;
 cam.position.set(x,16,-t);cam.rotation.order='YXZ';cam.rotation.set(home?(mobile?-.27:-.17):-.365,-dx*.003,-dx*.0023);
 sky.position.copy(cam.position);hills.position.z=-t;
 sun.position.set(x+48,88,10-t);sun.target.position.set(x,0,-t-38);
-if(home){drone.scale.setScalar(1);let d=mobile?4.8/cam.aspect:Math.max(7.5,9.3/cam.aspect);drone.position.set(mobile?0:d*.175*cam.aspect,16-d*(mobile?-.05:.19)+.07*sin(clock*2),-t-d);drone.rotation.set(.13,-.62+.1*sin(clock*.65),-.16+.045*cos(clock*2))}
+if(home){
+let depth=mobile?13:12,half=depth*Math.tan(cam.fov*pi/360);
+drone.scale.setScalar(mobile?Math.min(.8,cam.aspect*1.18):.92);
+let local=new U(mobile?0:half*cam.aspect*.53,half*(mobile?.25:-.12),-depth);
+drone.position.copy(local.applyQuaternion(cam.quaternion).add(cam.position));drone.rotation.set(.13,-.62+.1*sin(clock*.65),-.16+.045*cos(clock*2))
+}
 else{let d=mobile?5.4:7.3;drone.scale.setScalar(mobile?cam.aspect*.82:1);drone.position.set(x-dx*.045,16-d*(mobile?.86:.71)+sin(clock*3)*.06+stun*.55,-t-d);drone.rotation.set(-v*.006,-dx*.018,-dx*.034+stun*.42)}
 if(mode==="crash")falling();else rotors.forEach((r,i)=>r.rotation.y=clock*(i%2?47:-47));
 for(let e of events)e.g.visible=e.t-t<250&&e.t>t-12;
