@@ -67,10 +67,10 @@ for(let layer=0;layer<3;layer++){
  let geo=new T.PlaneGeometry(640,105,155,22),a=geo.attributes.position;
  for(let i=0;i<a.count;i++){
  let x=a.getX(i),k=a.getY(i)/105+.5,q=x+layer*72;
- let ridge=37+layer*14+12*sin(q*.06)+7*cos(q*.135)+3*sin(q*.31)+R(-2,2);
- a.setXYZ(i,x,-16+k*ridge,-125-layer*55+18*(1-k)+6*sin(q*.11)+R(-3,3))}
+ let ridge=(54+layer*20+15*sin(q*.06)+10*cos(q*.135)+5*sin(q*.31)+R(-3,3))*(.28+.72*Math.min(1,Math.abs(x)/85));
+ a.setXYZ(i,x,-16+k*ridge,-268-layer*40+18*(1-k)+6*sin(q*.11)+R(-3,3))}
  geo.computeVertexNormals();
- let ridge=mesh(hills,geo,new T.MeshLambertMaterial({color:[0x183e41,0x436479,0x7394a1][layer],fog:false}),0,0,0);
+ let ridge=mesh(hills,geo.toNonIndexed(),new T.MeshStandardMaterial({color:[0x295058,0x436479,0x7394a1][layer],flatShading:true,fog:false}),0,0,0);
  ridge.castShadow=ridge.receiveShadow=false
 }
 // Stylized Nature MegaKit by Quaternius, CC0 1.0.
